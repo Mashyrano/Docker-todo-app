@@ -3,12 +3,20 @@ import { useState } from "react";
 const TodoInput = ({onAddTodo}) => {
 
     const [valueInput, setValueInput] = useState("");
+    const [loading, setLoading] = useState(false);
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
         if (valueInput.trim() !== ""){
-            onAddTodo({id:Date.now(), text:valueInput, completed:false});
-            setValueInput("");
+            setLoading(true);
+            try {
+                await onAddTodo(valueInput);
+                setValueInput("");
+            } catch (error) {
+                console.error('Error adding todo:', error);
+            } finally {
+                setLoading(false);
+            }
         }
     }
 
@@ -18,8 +26,12 @@ const TodoInput = ({onAddTodo}) => {
                 type="text" 
                 value={valueInput}
                 onChange={(e)=>setValueInput(e.target.value)}
+                placeholder="Add a new todo..."
+                disabled={loading}
             />
-            <button type="submit">Add</button>
+            <button type="submit" disabled={loading}>
+                {loading ? "Adding..." : "Add"}
+            </button>
         </form>
     )
 }
